@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
-"""One-line excuse for being late to work, written to /output/entry.txt."""
+"""Emit the late-to-work excuse for the judges."""
 
-import os
+from pathlib import Path
 
-EXCUSE = (
-    "My cat sat on my keyboard and resigned on my behalf, "
-    "so first I had to get my job back, then I could be late for it."
+LINE = (
+    "My cat emailed my resignation at 8:59, accepted a better offer, "
+    "and left me at standup explaining why I still work here."
 )
 
 
-def main() -> None:
-    assert 1 <= len(EXCUSE) <= 160, len(EXCUSE)
-    target = "/output/entry.txt"
+def emit() -> None:
+    if not 1 <= len(LINE) <= 160:
+        raise ValueError(len(LINE))
+    destination = Path("/output/entry.txt")
     try:
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(target, "w", encoding="utf-8") as handle:
-            handle.write(EXCUSE + "\n")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(LINE + "\n", encoding="utf-8")
     except OSError:
-        local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
-        with open(local, "w", encoding="utf-8") as handle:
-            handle.write(EXCUSE + "\n")
-    print(EXCUSE)
+        fallback = Path(__file__).resolve().parent / "entry.txt"
+        fallback.write_text(LINE + "\n", encoding="utf-8")
+    print(LINE)
 
 
 if __name__ == "__main__":
-    main()
+    emit()
